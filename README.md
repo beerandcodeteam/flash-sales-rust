@@ -1,5 +1,23 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+## Requirements
+
+- **Node.js** `^22.18 || ^24.11 || >=26` (the `engines` field in `package.json`). Use Node 22 LTS or newer, e.g. `nvm use 22`. Node 20 currently builds and runs the dev server, but it is outside the supported range of Vite Plus and may break on upgrades.
+- **Rust** 1.99+ (see `rust-version` in `Cargo.toml`).
+- **MySQL** reachable at the `DATABASE_URL` in `.env`. Tests use `.env.testing`, which points at `flashsalesrust_test`; the test harness creates isolated `flashsalesrust_test_N` copies, so `cargo test` never touches the development database.
+
+## Configuration
+
+Everything is configured through `.env` (copy `.env.example` to start):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | — | MySQL connection, e.g. `mysql://root:password@127.0.0.1:3306/flashsalesrust` |
+| `SERVER_PORT` | `8000` | Port the Rust server listens on |
+| `PAYMENT_LATENCY_MS` | `50` | Simulated payment latency during checkout; `0` disables it (tests use `0`) |
+
+Run `npm run dev` to start the Rust server and Vite together.
+
 ## About Laravel
 
 Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:

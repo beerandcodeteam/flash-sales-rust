@@ -6,7 +6,8 @@ export type Feedback =
     | { kind: 'success'; orderId: number; quantity: number; email: string }
     | { kind: 'sold_out' }
     | { kind: 'already_purchased' }
-    | { kind: 'conflict'; message: string };
+    | { kind: 'conflict'; message: string }
+    | { kind: 'error'; status?: number };
 
 interface Props {
     feedback: Feedback;
@@ -111,6 +112,15 @@ function content(feedback: Feedback) {
                 status: 409,
                 text: feedback.message,
             };
+        case 'error':
+            return {
+                role: 'alert',
+                tone: tones.neutral,
+                icon: forbiddenIcon,
+                title: 'Não foi possível concluir a compra',
+                status: feedback.status,
+                text: 'Algo deu errado. Tente novamente em instantes.',
+            };
     }
 }
 
@@ -123,7 +133,7 @@ export default function FeedbackMessage({ feedback }: Props) {
             <div className="flex min-w-0 flex-col gap-1">
                 <span className={`flex items-center gap-2 font-semibold ${tone.title}`}>
                     {title}
-                    <StatusBadge status={status} className={tone.badge} />
+                    {status !== undefined && <StatusBadge status={status} className={tone.badge} />}
                 </span>
                 <span className="text-sm [overflow-wrap:anywhere] text-foreground-soft">{text}</span>
             </div>

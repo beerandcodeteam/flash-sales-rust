@@ -149,7 +149,8 @@ fn checkout_layout_matches_the_checkout_board() {
         "Rodando em",
         "rounded-full border border-border bg-elevated",
         "font-mono text-[13px] font-bold",
-        "<main className=\"mx-auto flex max-w-[1120px] flex-wrap items-start gap-8 px-8 pt-4 pb-16\">",
+        // The board's 1120px max-width excludes its 32px padding (content-box), hence 1184px here.
+        "<main className=\"mx-auto flex max-w-[1184px] flex-wrap items-start gap-8 px-8 pt-4 pb-16\">",
         "<section className=\"flex min-w-0 flex-[999_1_520px]",
         "<aside className=\"flex min-w-0 flex-[1_1_380px]",
     ] {

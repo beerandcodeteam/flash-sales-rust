@@ -17,6 +17,13 @@
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+    /* The design never sets a line-height outside the display sizes: text keeps the font's normal metrics. */
+    --text-xs--line-height: normal;
+    --text-sm--line-height: normal;
+    --text-base--line-height: normal;
+    --text-lg--line-height: normal;
+    --text-2xl--line-height: normal;
+
     --text-display: 3.5rem;
     --text-display--line-height: 1.05;
     --text-display--letter-spacing: -0.02em;
@@ -76,7 +83,7 @@
 
 @layer base {
     body {
-        @apply bg-background text-foreground font-sans antialiased;
+        @apply bg-background text-foreground font-sans leading-[normal] antialiased;
     }
 
     a {

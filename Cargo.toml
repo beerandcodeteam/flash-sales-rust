@@ -14,6 +14,8 @@ laravel-rust = { version = "0.1", features = ["database-mysql", "redis", "sqs"] 
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# HeatWave uses caching_sha2_password; without TLS, SQLx needs RSA to send the password.
+sqlx = { version = "0.9.1", default-features = false, features = ["mysql-rsa"] }
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros", "time"] }
 tracing = "0.1"

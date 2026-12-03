@@ -15,6 +15,13 @@ pub struct ResetRequest {
         invalid = "O total de ingressos deve ser um número inteiro maior ou igual a zero."
     )]
     pub total_tickets: Option<u32>,
+    #[validate(
+        bail,
+        JsonInteger.message("A latência de pagamento deve ser um número inteiro entre 0 e 10000 ms."),
+        between(0, 10_000).message("A latência de pagamento deve ser um número inteiro entre 0 e 10000 ms."),
+        invalid = "A latência de pagamento deve ser um número inteiro entre 0 e 10000 ms."
+    )]
+    pub payment_latency_ms: Option<u32>,
 }
 
 #[derive(Serialize)]
@@ -22,10 +29,13 @@ pub struct ResetEvent {
     event_id: i64,
     total_tickets: u32,
     remaining_tickets: u32,
+    payment_latency_ms: u128,
 }
 
 pub async fn store(Valid(input): Valid<ResetRequest>) -> laravel::Result<Json<ResetEvent>> {
     let total_tickets = input.total_tickets.unwrap_or(Event::DEFAULT_TOTAL_TICKETS);
+    // Each round states its latency; a reset without it goes back to the configured default.
+    let payment_latency_ms = input.payment_latency_ms;
 
     // `DELETE` rather than `TRUNCATE`: MySQL commits a `TRUNCATE` implicitly, outside the transaction.
     let event = db::transaction(async |_| {
@@ -35,6 +45,7 @@ pub async fn store(Valid(input): Valid<ResetRequest>) -> laravel::Result<Json<Re
         update!(event {
             total_tickets,
             remaining_tickets: total_tickets,
+            payment_latency_ms,
         })
         .await?;
 
@@ -46,5 +57,6 @@ pub async fn store(Valid(input): Valid<ResetRequest>) -> laravel::Result<Json<Re
         event_id: event.id,
         total_tickets: event.total_tickets,
         remaining_tickets: event.remaining_tickets,
+        payment_latency_ms: event.payment_latency().as_millis(),
     }))
 }

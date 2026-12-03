@@ -1,12 +1,9 @@
-use std::time::Duration;
-
 use laravel::db;
 use laravel::db::sqlx;
 use laravel::errors::Status;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 
-use crate::config::checkout::Checkout;
 use crate::models::{Event, Order};
 
 #[derive(Debug, thiserror::Error, Status)]
@@ -63,8 +60,6 @@ fn is_lock_contention(error: &laravel::Error) -> bool {
 
 /// Buys `quantity` tickets for `email`, holding the event's row lock through the simulated payment.
 pub async fn checkout(event_id: i64, email: &str, quantity: u8) -> laravel::Result<Order> {
-    let payment_latency = laravel::config().section::<Checkout>().payment_latency_ms;
-
     db::transaction(async |_| {
         let mut event = Event::query()
             .filter(Event::id.eq(event_id))
@@ -78,8 +73,9 @@ pub async fn checkout(event_id: i64, email: &str, quantity: u8) -> laravel::Resu
             return Err(CheckoutError::SoldOut.into());
         }
 
-        if payment_latency > 0 {
-            tokio::time::sleep(Duration::from_millis(payment_latency)).await;
+        let payment_latency = event.payment_latency();
+        if !payment_latency.is_zero() {
+            tokio::time::sleep(payment_latency).await;
         }
 
         update!(event { remaining_tickets -= tickets }).await?;

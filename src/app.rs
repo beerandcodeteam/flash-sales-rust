@@ -23,6 +23,9 @@ pub fn configure() -> ApplicationBuilder {
             routing.web(routes::web::routes).api(routes::api::routes).health("/up");
         })
         .with_middleware(|middleware, _| {
+            // Nginx on the same host terminates TLS in production.
+            middleware.trust_proxies(["127.0.0.1"]);
+
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);

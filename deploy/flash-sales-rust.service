@@ -1,0 +1,19 @@
+[Unit]
+Description=Flash Sales (Rust)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/flash-sales-rust/current
+ExecStart=/var/www/flash-sales-rust/current/flash-sales-rust
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+# Longer than SERVER_SHUTDOWN_TIMEOUT (20s), so the server drains requests before being killed.
+TimeoutStopSec=30
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

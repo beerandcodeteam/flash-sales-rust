@@ -1,0 +1,77 @@
+name: Deploy
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: deploy
+    cancel-in-progress: false
+
+env:
+    APP: flash-sales-rust
+
+jobs:
+    deploy:
+        name: Build and deploy
+        # The server is an ARM (aarch64) Ubuntu 24.04 VM: build natively for the same glibc.
+        runs-on: ubuntu-24.04-arm
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Build assets
+              run: npm ci && npm run build
+
+            - name: Build binary
+              run: cargo build --release --locked
+
+            - name: Package release
+              run: |
+                  mkdir -p dist/resources
+                  cp "target/release/$APP" dist/
+                  cp -r public deploy dist/
+                  cp -r resources/views dist/resources/
+                  tar -czf release.tar.gz -C dist .
+
+            - name: Configure SSH
+              env:
+                  DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+                  DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+              run: |
+                  install -m 700 -d ~/.ssh
+                  printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+                  chmod 600 ~/.ssh/deploy_key
+                  printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+            - name: Upload and activate
+              env:
+                  TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+                  RELEASE: ${{ github.sha }}
+              run: |
+                  scp -i ~/.ssh/deploy_key release.tar.gz "$TARGET:/tmp/$APP-$RELEASE.tar.gz"
+                  ssh -i ~/.ssh/deploy_key "$TARGET" bash -s -- "$APP" "$RELEASE" <<'EOF'
+                  set -euo pipefail
+                  app=$1 release=$2
+                  dir=/var/www/$app/releases/$release
+                  rm -rf "$dir" && mkdir -p "$dir"
+                  tar -xzf "/tmp/$app-$release.tar.gz" -C "$dir"
+                  rm "/tmp/$app-$release.tar.gz"
+                  bash "$dir/deploy/activate.sh" "$release"
+                  EOF

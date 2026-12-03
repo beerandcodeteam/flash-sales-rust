@@ -28,11 +28,11 @@ async fn reset_without_body_restores_seed_default(app: Application) -> laravel::
     app.post("/api/admin/reset")
         .await
         .assert_ok()
-        .assert_exact_json(json!({ "event_id": 1, "total_tickets": 100, "remaining_tickets": 100 }));
+        .assert_exact_json(json!({ "event_id": 1, "total_tickets": 1000, "remaining_tickets": 1000 }));
 
     assert_eq!(Order::query().count().await?, 0);
     let event = Event::find_or_fail(Event::FLASH_SALE_ID).await?;
-    assert_eq!((event.total_tickets, event.remaining_tickets), (100, 100));
+    assert_eq!((event.total_tickets, event.remaining_tickets), (1000, 1000));
     assert_eq!(event.name, Event::DEFAULT_NAME);
     assert_eq!(event.price_cents, Event::DEFAULT_PRICE_CENTS);
 
@@ -49,7 +49,7 @@ async fn reset_with_empty_object_restores_seed_default(app: Application) -> lara
             .json(body)
             .await
             .assert_ok()
-            .assert_exact_json(json!({ "event_id": 1, "total_tickets": 100, "remaining_tickets": 100 }));
+            .assert_exact_json(json!({ "event_id": 1, "total_tickets": 1000, "remaining_tickets": 1000 }));
     }
 
     assert_eq!(Order::query().count().await?, 0);
@@ -119,7 +119,7 @@ async fn reset_rejects_negative_total(app: Application) -> laravel::Result<()> {
 
     assert_eq!(Order::query().count().await?, 2);
     let event = Event::find_or_fail(Event::FLASH_SALE_ID).await?;
-    assert_eq!((event.total_tickets, event.remaining_tickets), (100, 3));
+    assert_eq!((event.total_tickets, event.remaining_tickets), (1000, 3));
 
     Ok(())
 }

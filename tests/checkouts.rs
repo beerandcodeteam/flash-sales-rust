@@ -39,7 +39,7 @@ async fn checkout_rejects_invalid_email(app: Application) -> laravel::Result<()>
         .assert_unprocessable()
         .assert_json_path("errors.email", json!(["Informe um e-mail válido."]));
 
-    assert_eq!(remaining_tickets().await?, 100);
+    assert_eq!(remaining_tickets().await?, 1000);
 
     Ok(())
 }
@@ -159,7 +159,7 @@ async fn checkout_validation_does_not_touch_stock(app: Application) -> laravel::
         .await
         .assert_unprocessable();
 
-    assert_eq!(remaining_tickets().await?, 100);
+    assert_eq!(remaining_tickets().await?, 1000);
     assert_eq!(orders_count().await?, 0);
 
     Ok(())
@@ -207,7 +207,7 @@ async fn checkout_decrements_stock(app: Application) -> laravel::Result<()> {
     app.get("/api/events/1")
         .await
         .assert_ok()
-        .assert_json_path("remaining_tickets", 98);
+        .assert_json_path("remaining_tickets", 998);
     assert_eq!(orders_count().await?, 1);
 
     Ok(())
@@ -350,7 +350,7 @@ async fn checkout_duplicate_rolls_back_stock(app: Application) -> laravel::Resul
         .assert_status(409)
         .assert_json_path("error", "already_purchased");
 
-    assert_eq!(remaining_tickets().await?, 100 - 3);
+    assert_eq!(remaining_tickets().await?, 1000 - 3);
     assert_eq!(orders_count().await?, 1);
 
     Ok(())

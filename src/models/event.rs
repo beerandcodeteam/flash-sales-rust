@@ -21,7 +21,7 @@ impl Event {
     pub const FLASH_SALE_ID: i64 = 1;
     pub const DEFAULT_NAME: &str = "Beer and Code Conf 2027";
     pub const DEFAULT_PRICE_CENTS: u32 = 15000;
-    pub const DEFAULT_TOTAL_TICKETS: u32 = 100;
+    pub const DEFAULT_TOTAL_TICKETS: u32 = 1000;
 }
 
 #[factory(Event)]

@@ -12,7 +12,7 @@ async fn show_event_returns_public_contract(app: Application) -> laravel::Result
         "id": 1,
         "name": "Beer and Code Conf 2027",
         "price_cents": 15000,
-        "remaining_tickets": 100,
+        "remaining_tickets": 1000,
     }));
 
     Ok(())
